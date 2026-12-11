@@ -54,7 +54,7 @@ That is the whole list. No UI framework, no CSS framework, no component library.
 src/
   pages/            routes — file-based (see §6)
     condition/      19 static condition pages
-    service/        24 static service pages
+    service/        27 static service pages
     clinic/         2 clinic pages
     news/           blog grid, [slug] post page, page/[page] pagination
     team/[slug]     35 generated profiles
@@ -259,6 +259,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `/service/physiotherapy/` | `service/physiotherapy.astro` | Layout | `getGlobals`, `globals`, `pageContent`, `services` |
 | `/service/pilates/` | `service/pilates.astro` | ServicePage | `pageContent`, `services` |
 | `/service/podiatry/` | `service/podiatry.astro` | Layout | `getGlobals`, `globals`, `pageContent`, `services` |
+| `/service/foot-ankle-ultrasound/` | `service/foot-ankle-ultrasound.astro` | Layout | `services` (document `service-foot-ankle-ultrasound`). Body is `ContentSections`; the **last** section renders after the FAQs as the booking block. Added 2026-12-11. |
 | `/service/prehab-class/` | `service/prehab-class.astro` | Layout | `getGlobals`, `globals`, `pageContent`, `services` |
 | `/service/psychological-wellness/` | `service/psychological-wellness.astro` | Layout | `pageContent`, `services`, `getTeam` |
 | `/service/shockwave-therapy/` | `service/shockwave-therapy.astro` | Layout | `getGlobals`, `globals`, `pageContent`, `services` |
@@ -286,7 +287,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `/news/<slug>/` | `getStaticPaths` → `getBlogPosts()` | Page, grid card, sitemap entry and related links disappear |
 | `/news/page/<n>/` | Post count ÷ `PAGE_SIZE` (9) | Fewer pages |
 
-The 25 service, 19 condition and 6 insurance pages are **static files**, one per document, not a dynamic route. They keep bespoke per-page markup that a single template could not express — and, for the insurance pages, it is what keeps the sitemap honest, since `getStaticRoutes()` globs the route files rather than the CMS.
+The 27 service, 19 condition and 6 insurance pages are **static files**, one per document, not a dynamic route. They keep bespoke per-page markup that a single template could not express — and, for the insurance pages, it is what keeps the sitemap honest, since `getStaticRoutes()` globs the route files rather than the CMS.
 
 > **Why `/news/page/<n>/` and not `/news/<n>/`:** a catch-all directly under `/news/` would also match post slugs, and the two routes would collide.
 
@@ -558,7 +559,7 @@ documents exist and the site reads them regardless. The ready-to-paste schema
 is in `handoffs/handoff-astro-2026-11-17.md`. This is the one place in the
 project where the four coordinated edits stand at three of four.
 
-**Complete:** every page renders from Sanity — homepage, 25 services, 19 conditions, 6 insurance + their landing page, 16 pages, 10 who-we-help, 2 clinics, 35 team profiles, 9 blog posts, FAQs, pricing, navigation, SEO, sitemap, robots.
+**Complete:** every page renders from Sanity — homepage, 27 service pages, 19 conditions, 6 insurance + their landing page, 16 pages, 10 who-we-help, 2 clinics, 35 team profiles, 9 blog posts, FAQs, pricing, navigation, SEO, sitemap, robots.
 
 | Issue | Detail |
 | --- | --- |

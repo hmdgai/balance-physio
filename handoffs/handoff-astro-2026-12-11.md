@@ -6,7 +6,7 @@
 | **GitHub username** | Unknown. `git config user.name` is `Emmanuel Echavez`; the remote `https://github.com/hmdgai/balance-physio.git` is owned by `hmdgai`. Neither is confirmed to be the committing GitHub account. |
 | **AI agent used** | Claude Code (Opus 5.5) |
 | **Repository** | `hmdgai/balance-physio` |
-| **Branch** | Session 1: `updates-12-11-2026`, cut from `main` at `5863295` (merged as `472e181`). Session 2: `insurance-info-on-service-pages-12-11-2026`, cut from `main` at `472e181` — see "Session 2" at the end. |
+| **Branch** | Session 1: `updates-12-11-2026`, cut from `main` at `5863295` (merged as `472e181`). Session 2: `insurance-info-on-service-pages-12-11-2026`, cut from `main` at `472e181` — see "Session 2". Session 3: `foot-and-ankle-ultrasound-page-12-11-2026`, cut from `main` at `f524bb7` — see "Session 3" at the end. |
 
 ## Objective
 
@@ -271,3 +271,88 @@ explicit with `{' '}` in all four places so both modes agree.
 2. Optional: add a `bupaAxaWarning` text field to the Pricing → Insurance
    notice schema (four coordinated edits) so the warning is editable and
    shared with `/terms-conditions/`.
+
+---
+
+# Session 3 — Foot & Ankle Ultrasound page
+
+**Branch:** `foot-and-ankle-ultrasound-page-12-11-2026`, cut from `main` at `f524bb7`.
+
+## Objective
+
+1. Build `/service/foot-ankle-ultrasound/` on the `/service/podiatry/` template,
+   with content, meta and photos from the client's Google Doc
+   (`1hGmjFrrF1tk3la-J5UCSWK9BhaWSXdVBajJvaVqcLaE`) and 4 supplied stock photos.
+2. Services menu: add it under **Foot & Lower Limb**, below Podiatry.
+3. Homepage services carousel: add a **Foot & Ankle Ultrasound** card after
+   Podiatry, using the existing asset `b3d18e85…-846x772.avif`.
+4. `/service/podiatry/`, "Diagnostic ultrasound" tab: replace everything from
+   "Where needed, we use point-of-care ultrasound…" to "…no liability with
+   respect to that third party." with the doc's first end table.
+
+## Files
+
+| Change | File |
+| --- | --- |
+| Created | `src/pages/service/foot-ankle-ultrasound.astro` — `services.required('foot-ankle-ultrasound')`, PageHero → PhotoMarquee → `InsuranceNotice bupaAxaWarning` → `ContentSections` (all but last) → FAQs → `ContentSections` (last section only, the booking block) → BookingCTA. |
+| Modified | `src/pages/service/podiatry.astro` — 17 paragraphs in the ultrasound `<details>` replaced by 2: a short summary and a link to the new page. Photo kept. |
+| Modified | `handoffs/handoff-astro.md` — service page count 24/25 → 27, route row for the new page. |
+
+No components added. No schema changes.
+
+## Sanity content written (production dataset)
+
+Written with a temporary Editor robot token supplied by the user in the
+session (not stored anywhere). One transaction, `tFVzkpoqQwLj06TP6tIa2D`, with
+revision guards; before it, checks confirmed no existing document/slug, no
+drafts of `navigation`/`homepage`, and both revisions unchanged.
+
+| Document | Change | Before |
+| --- | --- | --- |
+| `service-foot-ankle-ultrasound` | **Created.** `displayOrder` 26, category "Foot & Lower Limb", SEO title/description from the doc, 9 content sections (one per doc H2; 3 with images), 4 FAQs, 5-photo gallery. | Did not exist. |
+| `navigation` | Item `i11u` "Foot & Ankle Ultrasound" → `service-foot-ankle-ultrasound` inserted after `i11` (Podiatry) at `headerEntries[h2].groups[g3].items`. | rev `tY2kBsnf2DRu4Y3dEyp8cR` |
+| `homepage` | Card `hiu` inserted after `hi` (Podiatry) in `servicesCards`, background `image-b3d18e85…-846x772-avif`. | rev `FgHLJAk9vqQPRCfkC4uMkf` |
+| Assets | 4 webp uploads: `image-ce9eaae1…-1920x1280-webp` (3.webp), `image-423d009f…-1920x1280-webp` (4), `image-68d84297…-1920x1244-webp` (5), `image-f18a5767…-1920x1280-webp` (6). | — |
+
+To undo: delete the service document, remove `i11u` and `hiu`.
+
+**Content notes**
+- Alt text describes what each photo shows; the doc's "stock photo A–D"
+  captions did not map cleanly onto the supplied files.
+- The doc's FAQ answers and booking block were used as written; the contact
+  lines link `tel:`, `mailto:` and `wa.me`.
+- The production dataset is live: **any rebuild of `main` before this branch
+  is merged would show the menu item and card linking to a 404.**
+
+## Testing / QA
+
+| Check | Result |
+| --- | --- |
+| `npm run build` | Pass. Sitemap includes `/service/foot-ankle-ultrasound/`. |
+| Diff vs `main` build, rendered text + element counts, 132 pages | **129 pages:** only the new menu link (verified by stripping it and comparing text + tag counts: identical). **`index`:** + the carousel card (`h3` +1, `a` +1, `div` +4). **`podiatry`:** ultrasound text replaced (`p` 52→43, `li` 171→167, `ul` 18→17, `strong` 16→10, `a` +1). **New:** `service/foot-ankle-ultrasound/`. |
+| Dev server | New page 200; title, 13 headings, 4 FAQs, contact links present. Homepage and Podiatry link to it. |
+| Visual | Headless Edge 1440px: full page checked — hero, photo strip, insurance notice, alternating sections, FAQs, booking block. |
+| Mobile | **Not verified** on a device. |
+
+## SEO · Accessibility
+
+- Unique title and meta description from the doc. One `h1`; sections are `h2`.
+- All gallery and section images have descriptive alt text.
+
+## Remaining tasks
+
+1. Commit, push, merge — only when asked. Merge soon: Sanity already holds the
+   menu item and card (see above).
+2. User to delete the temporary Sanity token.
+3. Optional: confirm with the client that the photo choice per section suits them.
+
+### Session 3 follow-up — section photos
+
+At the user's request the page now uses only the 4 supplied photos (patch
+transaction `Nbwfq1dbnsRX4IF3x5FSTG`, from rev `tFVzkpoqQwLj06TP6tIa2D`):
+intro → 5.webp (left), "Why Choose an Ultrasound?" → 6.webp (right, newly
+given an image), "Conditions We Scan" → 4.webp (moved to the left), "What
+Happens at Your Appointment?" → 3.webp (right). The existing clinic photo was
+removed from the gallery (`g1`), so the strip shows the 4 photos only. The
+homepage card still uses the existing ultrasound photo, as the brief asked.
+Checked by screenshot at 1440px.
