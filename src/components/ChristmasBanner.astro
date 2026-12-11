@@ -1,0 +1,63 @@
+---
+/**
+ * Slim seasonal banner fixed across the top of the homepage, linking to the
+ * Christmas hours on /contact-us/. Data and the expiry rule live in
+ * src/data/christmas-hours.js.
+ *
+ * Must be placed before <Header /> in the same parent: the header
+ * is position: fixed at top 0, and the `.xmas-banner ~ .bp-header` rule below
+ * moves it down by the banner's height. When the banner is absent — not
+ * rendered after the cutoff, or removed by the script — the sibling rule stops
+ * matching and the header returns to top 0 by itself.
+ */
+import { SECTION_ID, SHOW_UNTIL, isChristmasHoursActive } from '../data/christmas-hours.js';
+
+const active = isChristmasHoursActive();
+---
+{active && (
+	<a id="xmas-banner" class="xmas-banner" href={`/contact-us/#${SECTION_ID}`}>
+		<strong>Christmas opening hours:</strong> check before you book
+	</a>
+)}
+{active && (
+	<script is:inline define:vars={{ until: SHOW_UNTIL }}>
+		if (Date.now() >= Date.parse(until)) {
+			var el = document.getElementById('xmas-banner');
+			if (el) el.remove();
+		}
+	</script>
+)}
+
+<style>
+	.xmas-banner {
+		position: fixed; top: 0; left: 0; right: 0; z-index: 101;
+		height: var(--xmas-banner-h);
+		display: flex; align-items: center; justify-content: center;
+		padding: 0 16px;
+		background: var(--accent);
+		color: var(--white);
+		font-size: 14px; font-weight: 500; line-height: 1;
+		text-align: center; white-space: nowrap;
+		text-decoration: underline; text-underline-offset: 3px;
+		transition: background .2s;
+	}
+	.xmas-banner:hover { background: var(--accent-hover); }
+	.xmas-banner:focus-visible { outline: 2px solid var(--white); outline-offset: -4px; }
+	.xmas-banner strong { font-weight: 700; margin-right: 0.3em; }
+
+	/* `~`, not `+`: the inline expiry <script> sits between banner and header. */
+	.xmas-banner ~ :global(.bp-header) { top: var(--xmas-banner-h); }
+	/* The mobile menu panel (a later sibling, from Header.astro) clears the
+	   header with padding-top: 90px; the header now sits lower, so add the
+	   banner height. `body` matches the specificity trick Header.astro uses. */
+	:global(body) .xmas-banner ~ :global(.mobile-menu) { padding-top: calc(90px + var(--xmas-banner-h)); }
+
+	/* Height lives on the page wrapper so the banner and header offset agree. */
+	:global(.bp-page) { --xmas-banner-h: 38px; }
+
+	@media (max-width: 480px) {
+		/* One line is required (the header offset assumes a fixed height), so
+		   scale the text with the viewport: ~11px at 320px, ~12.7px at 375px. */
+		.xmas-banner { font-size: clamp(11px, 3.4vw, 14px); padding: 0 8px; }
+	}
+</style>

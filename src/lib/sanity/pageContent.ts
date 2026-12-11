@@ -12,7 +12,13 @@ import {sanityClient, isSanityConfigured} from './client'
 export type Img = {url: string; alt: string; width: number | null; height: number | null}
 
 /** A paragraph, or a group of bullet points, in document order. */
-export type BodyBlock = {kind: 'p'; text: string} | {kind: 'ul'; items: string[]}
+/**
+ * `strong` is set on a paragraph whose every non-empty span carries the
+ * `strong` mark — an editor bolding a whole line in the Studio, used as an
+ * inline sub-heading. Optional, so renderers that ignore it are unchanged.
+ * Partial bold within a line is still flattened (use RichText for that).
+ */
+export type BodyBlock = {kind: 'p'; text: string; strong?: true} | {kind: 'ul'; items: string[]}
 
 /** One raw Portable Text block, as <RichText> consumes it. */
 export type RichBlock = {
@@ -109,16 +115,20 @@ export function toBodyBlocks(blocks: unknown): BodyBlock[] {
 	if (!Array.isArray(blocks)) return []
 	const out: BodyBlock[] = []
 	for (const raw of blocks) {
-		const b = raw as {_type?: string; listItem?: string; children?: {text?: string}[]} | null
+		const b = raw as {_type?: string; listItem?: string; children?: {text?: string; marks?: string[]}[]} | null
 		if (!b || b._type !== 'block') continue
-		const text = (b.children ?? []).map((c) => c?.text ?? '').join('').trim()
+		const children = b.children ?? []
+		const text = children.map((c) => c?.text ?? '').join('').trim()
 		if (!text) continue
 		if (b.listItem) {
 			const last = out[out.length - 1]
 			if (last && last.kind === 'ul') last.items.push(text)
 			else out.push({kind: 'ul', items: [text]})
 		} else {
-			out.push({kind: 'p', text})
+			const allBold = children
+				.filter((c) => (c?.text ?? '').trim())
+				.every((c) => Array.isArray(c?.marks) && c.marks.includes('strong'))
+			out.push(allBold ? {kind: 'p', text, strong: true} : {kind: 'p', text})
 		}
 	}
 	return out

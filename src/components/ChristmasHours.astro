@@ -1,0 +1,84 @@
+---
+/**
+ * "Christmas opening hours 2026" section on /contact-us/, above the regular
+ * opening hours. The homepage banner (ChristmasBanner.astro) links to its id.
+ * Data and the expiry rule live in src/data/christmas-hours.js.
+ */
+import {
+	CHRISTMAS_HOURS,
+	SECTION_ID,
+	SHOW_UNTIL,
+	isChristmasHoursActive,
+} from '../data/christmas-hours.js';
+
+const active = isChristmasHoursActive();
+---
+{active && (
+	<section id={SECTION_ID} class="xmas-hours" aria-labelledby="xmas-hours-heading">
+		<div class="xmas-hours-card">
+			<h2 id="xmas-hours-heading">Christmas opening hours <span class="highlight">2026</span></h2>
+			<ul class="xmas-hours-list">
+				{CHRISTMAS_HOURS.map((d) => (
+					<li class:list={{ closed: d.hours === 'Closed' }}>
+						<time datetime={d.date}>{d.label}</time>: <span>{d.hours}</span>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+)}
+{active && (
+	<script is:inline define:vars={{ until: SHOW_UNTIL, id: SECTION_ID }}>
+		if (Date.now() >= Date.parse(until)) {
+			var el = document.getElementById(id);
+			if (el) el.remove();
+		}
+	</script>
+)}
+
+<style>
+	.xmas-hours {
+		padding: 0 24px 90px;
+		background: var(--white);
+		/* The fixed header would otherwise cover the heading when the homepage
+		   banner's #christmas-hours link scrolls here. Shared 100px offset. */
+		scroll-margin-top: 100px;
+	}
+	.xmas-hours-card {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 36px 40px;
+		background: var(--primary-bg);
+		border: 1px solid var(--border);
+		border-left: 4px solid var(--accent);
+		border-radius: var(--radius);
+	}
+	.xmas-hours h2 {
+		font-size: 32px; font-weight: 800; line-height: 1.2;
+		letter-spacing: -0.5px; margin: 0 0 20px; color: var(--text);
+	}
+	.xmas-hours h2 .highlight { color: var(--accent); }
+	.xmas-hours-list {
+		list-style: none; margin: 0; padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 10px 32px;
+	}
+	.xmas-hours-list li {
+		padding: 10px 0;
+		border-bottom: 1px solid var(--border);
+		font-size: 16px; line-height: 1.5; color: var(--text);
+	}
+	.xmas-hours-list time { font-weight: 600; }
+	.xmas-hours-list li.closed span { color: var(--text-muted); }
+
+	@media (max-width: 900px) {
+		.xmas-hours { padding: 0 20px 60px; }
+		.xmas-hours-card { padding: 28px 22px; }
+		.xmas-hours h2 { font-size: 26px; }
+		.xmas-hours-list { grid-template-columns: repeat(2, 1fr); gap: 0 24px; }
+	}
+	@media (max-width: 600px) {
+		.xmas-hours-list { grid-template-columns: 1fr; }
+	}
+</style>
