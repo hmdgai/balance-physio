@@ -150,7 +150,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 
 ## 5. Components
 
-28 components in `src/components/`. All are `.astro` — **there are no framework islands and no client-side hydration anywhere.** The only JavaScript shipped is a handful of inline `<script is:inline>` blocks for the video lightbox, FAQ accordions, the activities slider and the seasonal-notice expiry (below).
+29 components in `src/components/`. All are `.astro` — **there are no framework islands and no client-side hydration anywhere.** The only JavaScript shipped is a handful of inline `<script is:inline>` blocks for the video lightbox, FAQ accordions, the activities slider and the seasonal-notice expiry (below).
 
 | Component | Purpose | Data source | Reusable |
 | --- | --- | --- | --- |
@@ -162,7 +162,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `ImageText` | Image-and-text band. Supports `reverse`, `altBg`, `collage`, `imageAspect`, `youtubeId`. | props | Yes — the workhorse |
 | `RichText` | Portable Text renderer: headings, lists, quotes, links, strong/em/code, `<br>`, body images. | props (`blocks`) | Yes |
 | `RichTextSpans` | Inline span renderer used by RichText. A linked span **keeps its `strong` / `em` marks** — it used to render a bare `<a>` and silently drop the bold. | props | Internal |
-| `ServicePage` | Wrapper for the 3 services using the intro/when/how/who shape. Takes a `sections` array. | `services` | Limited |
+| `ServicePage` | Wrapper for the 3 services using the intro/when/how/who shape. Takes a `sections` array. Renders `<InsuranceNotice bupaAxaWarning />` after its photo strip. | `services` | Limited |
 | `ContentSections` | Renders CMS content sections with the image **optional**: a section with an image gets `<ImageText>`, a section without one gets a single-column prose band instead of a grey "Image placeholder" tile. Adding an image in Sanity restores the two-column layout with no code change. Also renders `ctaLabel`/`ctaUrl`. | props (`sections`) | Yes — Breathwork + 6 insurance pages |
 | `ConditionPage` | Renders an entire condition document. Takes `doc`, not ~20 props. | `requireCondition()` | Yes — all 19 |
 | `BlogCard` | News grid card. | props | Yes |
@@ -182,6 +182,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `QuoteBanner` | Homepage testimonial quote banner. | `requireHomepage()` | Homepage only |
 | `Testimonials` | Testimonials list. | **`src/data/testimonials.js`** — the one component still on legacy data | Yes |
 | `CookiesBanner` | GA/GTM consent banner. | `site-settings.js` | Yes |
+| `InsuranceNotice` | "Booking with insurance?" box: eyebrow, heading, body, Call / WhatsApp / Email. On `/pricing/` above the price grid, and on **all 26 service pages** directly below the photo strip (below the hero on Mummy MOT, Outcome Measures and Vojta, which have no strip; inside `ServicePage` for its 3 pages). Prop `bupaAxaWarning` adds "Important – Bupa and AXA Insurance Patients" + paragraph; service pages set it, pricing does not. | `getPricing().insuranceNotice` (Sanity → Pricing → Insurance notice; its `enabled` switch hides it everywhere). **The Bupa/AXA warning wording is hard-coded in the component** — no Sanity field. | Yes — 27 pages |
 | `ChristmasHours` | **Temporary.** "Christmas opening hours 2026" section on `/contact-us/`, above the regular hours, anchor `#christmas-hours`. | **`src/data/christmas-hours.js`** | No — delete after 4 Jan 2027 |
 | `ChristmasBanner` | **Temporary.** Slim orange banner fixed across the top of the homepage, linking to `#christmas-hours`. Must sit **before `<Header />` in the same parent**: a `~` sibling rule moves the fixed header (and the mobile menu's padding) down by `--xmas-banner-h`. | **`src/data/christmas-hours.js`** | No — delete after 4 Jan 2027 |
 
@@ -491,9 +492,14 @@ The first three must also exist in Cloudflare → Workers & Pages → `balanceph
 > exists. Tried and rejected on 2026-11-18; see that day's log.
 >
 > The Cloudflare project must therefore run `npm run build` as its build command,
-> or `npm run deploy` as its deploy command. **It broke on 2026-11-18**, most
+> or `npm run deploy` as its deploy command. It broke on 2026-11-18, most
 > likely when the Git integration was reconnected after the repository was
 > renamed to `hmdgai/balance-physio`.
+>
+> **Working again as of 2026-12-11.** Pushing merge `472e181` to `main` put
+> the Christmas changes on www.balancephysio.com within ~90 seconds (both
+> new elements confirmed in the live HTML). What fixed it in the Cloudflare
+> dashboard is not recorded here.
 
 Push to `main` → Cloudflare builds and deploys. Publishing in Sanity triggers the same build through a webhook → deploy hook.
 
@@ -566,6 +572,7 @@ project where the four coordinated edits stand at three of four.
 | First PDF in `public/` is uncached | `public/news/spo-x-balance-2026-report.pdf` (1.5 MB, added 2026-09-08) is the site's only PDF. `public/_headers` has no `/*.pdf` rule, so it gets Cloudflare's default caching rather than the year-long `immutable` the images use. Deliberate — the file may be revised, and `immutable` would strand visitors on a stale copy. Add a rule with a shorter `max-age` if PDFs become common. |
 | St Paul's Opera poster is low-resolution | The supplied source was 435 × 664 px. The desktop card's photo column is roughly 460 CSS px wide, so it is adequate at 1× and soft on a 2× display. A larger original would fix it; nothing in code can. |
 | `/service/personal-training/` is not in the CMS | Added 2026-09-30. No `personal-training` service document exists, so the copy lives in the page file and a copy change needs a deploy. The file carries its own migration note. |
+| Bupa/AXA warning wording in two places | Service pages: hard-coded in `InsuranceNotice.astro`. `/terms-conditions/`: a Sanity section of its own (entered in the Studio 2026-12-11). Change one, change the other. A `bupaAxaWarning` field on the Pricing → Insurance notice object would make it single-source. |
 | Christmas notices to remove | `ChristmasHours`, `ChristmasBanner` and `src/data/christmas-hours.js` hide themselves from 4 Jan 2027 but stay in the code. Delete them in the first change after that date. |
 | Personal Training menu item is injected in code | `MENU_ADDITIONS` in `Header.astro`. A nav item stores a document reference and there is no document to reference. **Desktop services mega-menu only — absent from the mobile drawer and footer.** Delete the table once the Sanity document exists. |
 

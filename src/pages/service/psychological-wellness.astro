@@ -7,6 +7,7 @@ import BookingCTA from '../../components/BookingCTA.astro';
 import Team from '../../components/Team.astro';
 import { getTeam } from '../../lib/sanity/team';
 import RichText from '../../components/RichText.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
 import { services } from '../../lib/sanity/pageContent';
 
 const doc = await services.required('psychological-wellness');
@@ -75,6 +76,8 @@ const references = [
 	/>
 
 	<PhotoMarquee images={photos} heightPx={140} speedSeconds={45} />
+
+	<InsuranceNotice bupaAxaWarning />
 
 	<div class="service-intro">
 	{doc.sections[0] && (
