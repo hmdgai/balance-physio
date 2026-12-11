@@ -1,0 +1,71 @@
+---
+/**
+ * /service/foot-ankle-ultrasound/ — built on the Podiatry template (hero, photo
+ * strip, insurance notice, content sections, FAQs, booking banner).
+ *
+ * Everything on the page comes from Sanity → Services → "Foot & Ankle
+ * Ultrasound in Clapham" (_id service-foot-ankle-ultrasound). Unlike
+ * podiatry.astro there is no hard-coded block: the sections go through
+ * ContentSections, so a section with an image gets the two-column layout and
+ * one without gets a text band rather than a grey placeholder tile.
+ *
+ * Page order follows the client's copy document, where the booking section
+ * comes AFTER the FAQs. So the LAST content section renders below the FAQs,
+ * and all the others above them. An editor adding a section in the Studio
+ * should add it before "Book Foot and Ankle Ultrasound in Clapham".
+ */
+import Layout from '../../layouts/Layout.astro';
+import PageHero from '../../components/PageHero.astro';
+import PhotoMarquee from '../../components/PhotoMarquee.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
+import ContentSections from '../../components/ContentSections.astro';
+import BookingCTA from '../../components/BookingCTA.astro';
+import RichText from '../../components/RichText.astro';
+import { services } from '../../lib/sanity/pageContent';
+
+const doc = await services.required('foot-ankle-ultrasound');
+
+const photos = doc.photoGallery.map((p) => ({ src: p.url, alt: p.alt }));
+const faqs = doc.faqs.map((f) => ({ q: f.question, a: f.answer }));
+
+const beforeFaqs = doc.sections.length > 1 ? doc.sections.slice(0, -1) : doc.sections;
+const afterFaqs = doc.sections.length > 1 ? doc.sections.slice(-1) : [];
+---
+<Layout
+	title={doc.seoTitle ?? "Foot & Ankle Ultrasound Clapham | Balance Performance"}
+	description={doc.seoDescription ?? "Diagnostic foot and ankle ultrasound in Clapham with Steven Connor, our MSK podiatrist. £175 for a 30-minute assessment and scan."}
+>
+	<PageHero
+		title={doc.heroHeading}
+		highlight={doc.heroHighlight ?? undefined}
+		breadcrumb={doc.breadcrumb ?? undefined}
+	/>
+
+	{photos.length > 0 && (
+		<PhotoMarquee images={photos} heightPx={140} speedSeconds={45} />
+	)}
+
+	<InsuranceNotice bupaAxaWarning />
+
+	<ContentSections sections={beforeFaqs} />
+
+	{faqs.length > 0 && (
+		<section class="faq-section faq-section--alt">
+			<div class="container">
+				<div class="section-header"><h2>Foot and Ankle Ultrasound FAQs</h2></div>
+				<div class="faq-list">
+					{faqs.map((item) => (
+						<details class="faq-item">
+							<summary>{item.q}</summary>
+							<div class="answer"><RichText blocks={item.a} /></div>
+						</details>
+					))}
+				</div>
+			</div>
+		</section>
+	)}
+
+	<ContentSections sections={afterFaqs} />
+
+	<BookingCTA />
+</Layout>
