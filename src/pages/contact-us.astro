@@ -3,6 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import PageHero from '../components/PageHero.astro';
 import ImageText from '../components/ImageText.astro';
 import BookingCTA from '../components/BookingCTA.astro';
+import ChristmasHours from '../components/ChristmasHours.astro';
 import { getGlobals } from '../lib/sanity/globals';
 import { pages } from '../lib/sanity/pageContent';
 import { siteSettings as settings } from '../data/site-settings.js';
@@ -87,6 +88,8 @@ const g = await getGlobals();
 			</form>
 		</div>
 	</section>
+
+	<ChristmasHours />
 
 	<ImageText
 		eyebrow="Opening hours"

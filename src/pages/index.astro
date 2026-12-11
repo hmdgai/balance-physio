@@ -24,6 +24,7 @@ import Team from '../components/Team.astro';
 import QuoteBanner from '../components/QuoteBanner.astro';
 import Testimonials from '../components/Testimonials.astro';
 import BookingCTA from '../components/BookingCTA.astro';
+import ChristmasBanner from '../components/ChristmasBanner.astro';
 import {requireHomepage} from '../lib/sanity/homepage';
 
 const doc = await requireHomepage();
@@ -48,6 +49,8 @@ const adsId = rawAdsId ? (rawAdsId.startsWith('AW-') ? rawAdsId : `AW-${rawAdsId
 			<noscript set:html={`<iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}" height="0" width="0" style="display:none;visibility:hidden"></iframe>`} />
 		)}
 		<div class="bp-page">
+			{/* Must stay directly before <Header /> — see ChristmasBanner.astro. */}
+			<ChristmasBanner />
 			<Header />
 			<VideoHero />
 			<Hero />

@@ -150,7 +150,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 
 ## 5. Components
 
-26 components in `src/components/`. All are `.astro` — **there are no framework islands and no client-side hydration anywhere.** The only JavaScript shipped is a handful of inline `<script is:inline>` blocks for the video lightbox, FAQ accordions and the activities slider.
+28 components in `src/components/`. All are `.astro` — **there are no framework islands and no client-side hydration anywhere.** The only JavaScript shipped is a handful of inline `<script is:inline>` blocks for the video lightbox, FAQ accordions, the activities slider and the seasonal-notice expiry (below).
 
 | Component | Purpose | Data source | Reusable |
 | --- | --- | --- | --- |
@@ -182,6 +182,15 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `QuoteBanner` | Homepage testimonial quote banner. | `requireHomepage()` | Homepage only |
 | `Testimonials` | Testimonials list. | **`src/data/testimonials.js`** — the one component still on legacy data | Yes |
 | `CookiesBanner` | GA/GTM consent banner. | `site-settings.js` | Yes |
+| `ChristmasHours` | **Temporary.** "Christmas opening hours 2026" section on `/contact-us/`, above the regular hours, anchor `#christmas-hours`. | **`src/data/christmas-hours.js`** | No — delete after 4 Jan 2027 |
+| `ChristmasBanner` | **Temporary.** Slim orange banner fixed across the top of the homepage, linking to `#christmas-hours`. Must sit **before `<Header />` in the same parent**: a `~` sibling rule moves the fixed header (and the mobile menu's padding) down by `--xmas-banner-h`. | **`src/data/christmas-hours.js`** | No — delete after 4 Jan 2027 |
+
+> **Self-expiring notices.** Both Christmas components stop rendering when a
+> build runs after `SHOW_UNTIL` (`2027-01-04T00:00:00Z`), and each carries an
+> inline script that removes the element in the browser from that moment, so
+> HTML built earlier still stops showing it on 4 January **without a
+> rebuild**. Delete the two components, their imports and the data file in the
+> first change after that date.
 
 ---
 
@@ -298,7 +307,7 @@ The 25 service, 19 condition and 6 insurance pages are **static files**, one per
 | `client.ts` | `sanityClient`, `isSanityConfigured`, `urlFor` | **Token-less by design.** Referencing `SANITY_API_READ_TOKEN` would inline it into the server bundle. The dataset is public. Imports `@sanity/image-url` through its **named** `createImageUrlBuilder` export — the package's default export is deprecated as of 2.1.1 and warned on every dev start and build until 2026-09-10. |
 | `queries.ts` | All GROQ | Single home for every query. Explicit projections — no `...` spreads. |
 | `globals.ts` | `getGlobals()` | siteSettings + seoSettings + navigation + bookingLinks in ONE query. Never throws; falls back to `data/site-settings.js`. |
-| `pageContent.ts` | `pages`, `services`, `whoWeHelp`, `insurance`, `toBodyBlocks`, types | `makeLoader()` gives each `.all` / `.bySlug` / `.required` / `.routes`. |
+| `pageContent.ts` | `pages`, `services`, `whoWeHelp`, `insurance`, `toBodyBlocks`, types | `makeLoader()` gives each `.all` / `.bySlug` / `.required` / `.routes`. `toBodyBlocks()` flattens Portable Text to plain paragraphs/lists. **Since 2026-12-11 it keeps one thing:** a paragraph whose every span is bold gets `strong: true` (an inline sub-heading). Only `/terms-conditions/` renders it; other pages ignore the flag. |
 | `conditions.ts` | `getConditions`, `requireCondition` | Named-field model, not `sections`. |
 | `homepage.ts` | `getHomepage`, `requireHomepage` | Read by 9 sibling components; memoised to one request. |
 | `blog.ts` | `getBlogPosts`, `getBlogPost`, `getAdjacentPosts`, `getBlogCategories` | Related posts fall back category → recent. Prev/next derive from the same list as the grid. |
@@ -388,6 +397,7 @@ Mostly **deliberate build-time fallbacks**, not dead code. Check the importer be
 | `navigation-fallback.ts` | Fallback for `resolveNavigation()`. Without it a credential-less build renders 2 header links instead of 78. Keep. |
 | `testimonials.js` | Live source for `/testimonials/`. Not migrated, by instruction. |
 | `page-experts.js` | Live source for the "Our experts" blocks on 19 condition and 6 service pages, transcribed from a client document on 2026-09-30. Stores route → heading + team **slugs** only; names and titles come from Sanity, so the two cannot drift. Not migrated — there is no Sanity field for it. |
+| `christmas-hours.js` | Live source for the Christmas 2026 hours (`ChristmasHours`, `ChristmasBanner`) and their `SHOW_UNTIL` cutoff. **Temporary** — delete with both components after 4 Jan 2027. Not in Sanity on purpose: a one-off, time-boxed notice. |
 | `events.js` | Live source for `/news-events/` (3 events). Not migrated, by instruction. Carries its own field reference and a JSDoc `Event` typedef at the top of the file — read that before adding an event. |
 
 ---
@@ -556,6 +566,7 @@ project where the four coordinated edits stand at three of four.
 | First PDF in `public/` is uncached | `public/news/spo-x-balance-2026-report.pdf` (1.5 MB, added 2026-09-08) is the site's only PDF. `public/_headers` has no `/*.pdf` rule, so it gets Cloudflare's default caching rather than the year-long `immutable` the images use. Deliberate — the file may be revised, and `immutable` would strand visitors on a stale copy. Add a rule with a shorter `max-age` if PDFs become common. |
 | St Paul's Opera poster is low-resolution | The supplied source was 435 × 664 px. The desktop card's photo column is roughly 460 CSS px wide, so it is adequate at 1× and soft on a 2× display. A larger original would fix it; nothing in code can. |
 | `/service/personal-training/` is not in the CMS | Added 2026-09-30. No `personal-training` service document exists, so the copy lives in the page file and a copy change needs a deploy. The file carries its own migration note. |
+| Christmas notices to remove | `ChristmasHours`, `ChristmasBanner` and `src/data/christmas-hours.js` hide themselves from 4 Jan 2027 but stay in the code. Delete them in the first change after that date. |
 | Personal Training menu item is injected in code | `MENU_ADDITIONS` in `Header.astro`. A nav item stores a document reference and there is no document to reference. **Desktop services mega-menu only — absent from the mobile drawer and footer.** Delete the table once the Sanity document exists. |
 
 ---

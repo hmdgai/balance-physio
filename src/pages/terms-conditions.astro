@@ -30,7 +30,7 @@ const doc = await pages.required('terms-conditions');
 					{section.heading && <h3>{section.heading}</h3>}
 					{section.body.map((block) => (
 						block.kind === 'p'
-							? <p>{block.text}</p>
+							? (block.strong ? <p><strong>{block.text}</strong></p> : <p>{block.text}</p>)
 							: <ul>{block.items.map((i) => <li>{i}</li>)}</ul>
 					))}
 				</>
