@@ -1,0 +1,122 @@
+---
+/**
+ * "Booking with insurance?" notice. One component for every page that shows it:
+ *   /pricing/          above the price grid
+ *   /service/<slug>/   directly below the photo strip (or below the hero on
+ *                      the three service pages that have no strip)
+ *
+ * Eyebrow, heading, body and contact channels come from Sanity → Pricing →
+ * Insurance notice (getPricing(), memoised: one request per build however many
+ * pages render this). Its "enabled" switch hides the notice everywhere.
+ *
+ * `bupaAxaWarning` adds the online-payment warning below the body. It is NOT
+ * in Sanity yet — there is no field for it — so the wording lives here. The
+ * same wording is meant to appear on /terms-conditions/, which IS Sanity
+ * content: keep the two in step if either changes.
+ */
+import { getPricing } from '../lib/sanity/pricing';
+
+interface Props {
+	/** Show the "Important – Bupa and AXA Insurance Patients" warning. */
+	bupaAxaWarning?: boolean;
+}
+
+const { bupaAxaWarning = false } = Astro.props;
+const notice = (await getPricing()).insuranceNotice;
+---
+{notice && (
+	<section class="insurance-notice">
+		<div class="container">
+			<div class="insurance-notice-box">
+				<div class="insurance-notice-eyebrow"><span class="eyebrow-dot"></span>{notice.eyebrow}</div>
+				<h2>{notice.heading}{' '}<span class="highlight">{notice.headingHighlight}</span></h2>
+				<p>{notice.body}</p>
+				{bupaAxaWarning && (
+					<div class="insurance-notice-warning">
+						<h3>Important – Bupa and AXA Insurance Patients</h3>
+						<p>Please do not book online if you intend to use Bupa or AXA health insurance. Online bookings require payment at the time of booking. If an online booking is subsequently changed to an insurance appointment, we are unable to refund the online payment.</p>
+					</div>
+				)}
+				<ul class="insurance-notice-channels">
+					{notice.phone && (
+						<li><strong>Call:</strong>{' '}<a href={`tel:${notice.phone.replace(/[^\d+]/g, '')}`} class="inline-link">{notice.phone}</a></li>
+					)}
+					{notice.whatsapp && notice.whatsappUrl && (
+						<li><strong>WhatsApp:</strong>{' '}<a href={notice.whatsappUrl} target="_blank" rel="noopener" class="inline-link">{notice.whatsapp}</a></li>
+					)}
+					{notice.email && (
+						<li><strong>Email:</strong>{' '}<a href={`mailto:${notice.email}`} class="inline-link">{notice.email}</a></li>
+					)}
+				</ul>
+			</div>
+		</div>
+	</section>
+)}
+
+<style>
+	/* Moved unchanged from pricing.astro (where it was .pricing-insurance-notice),
+	   plus the optional warning block. */
+	.insurance-notice {
+		padding: 40px 24px 0;
+	}
+	.insurance-notice .container {
+		max-width: 1200px;
+		margin: 0 auto;
+	}
+	.insurance-notice-box {
+		background: #fdf4eb;
+		border: 1px solid #f3d9b9;
+		border-left: 4px solid #e87722;
+		border-radius: 12px;
+		padding: 28px 32px;
+	}
+	.insurance-notice-eyebrow {
+		display: inline-flex; align-items: center; gap: 8px;
+		background: rgba(232,119,34,0.12);
+		border: 1px solid rgba(232,119,34,0.25);
+		border-radius: 50px;
+		padding: 5px 14px;
+		font-size: 12px; font-weight: 700; color: #c45a0d;
+		text-transform: uppercase; letter-spacing: 1.5px;
+		margin-bottom: 14px;
+	}
+	.insurance-notice-eyebrow .eyebrow-dot {
+		width: 7px; height: 7px; border-radius: 50%; background: #e87722;
+	}
+	.insurance-notice-box h2 {
+		font-size: 26px; font-weight: 800; line-height: 1.2;
+		margin: 0 0 12px; color: #1a1a1a;
+	}
+	.insurance-notice-box h2 .highlight { color: #e87722; }
+	.insurance-notice-box p {
+		font-size: 16px; line-height: 1.65; color: #4a4a4a;
+		margin: 0 0 14px;
+	}
+	.insurance-notice-warning {
+		margin: 4px 0 16px;
+		padding: 14px 0 0;
+		border-top: 1px solid #f3d9b9;
+	}
+	.insurance-notice-warning h3 {
+		font-size: 16px; font-weight: 700; line-height: 1.4;
+		margin: 0 0 6px; color: #1a1a1a;
+	}
+	.insurance-notice-warning p { margin: 0; }
+	.insurance-notice-channels {
+		list-style: none; margin: 0; padding: 0;
+		display: flex; flex-wrap: wrap; gap: 8px 28px;
+	}
+	.insurance-notice-channels li {
+		font-size: 15px; color: #1a1a1a;
+	}
+	.insurance-notice-channels .inline-link {
+		color: #e87722; font-weight: 600; text-decoration: none;
+	}
+	.insurance-notice-channels .inline-link:hover { text-decoration: underline; }
+	@media (max-width: 640px) {
+		.insurance-notice { padding: 30px 18px 0; }
+		.insurance-notice-box { padding: 22px 20px; }
+		.insurance-notice-box h2 { font-size: 22px; }
+		.insurance-notice-channels { flex-direction: column; gap: 6px; }
+	}
+</style>

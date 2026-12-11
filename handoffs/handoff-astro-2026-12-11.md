@@ -6,7 +6,7 @@
 | **GitHub username** | Unknown. `git config user.name` is `Emmanuel Echavez`; the remote `https://github.com/hmdgai/balance-physio.git` is owned by `hmdgai`. Neither is confirmed to be the committing GitHub account. |
 | **AI agent used** | Claude Code (Opus 5.5) |
 | **Repository** | `hmdgai/balance-physio` |
-| **Branch** | `updates-12-11-2026`, cut from `main` at `5863295` |
+| **Branch** | Session 1: `updates-12-11-2026`, cut from `main` at `5863295` (merged as `472e181`). Session 2: `insurance-info-on-service-pages-12-11-2026`, cut from `main` at `472e181` — see "Session 2" at the end. |
 
 ## Objective
 
@@ -160,16 +160,26 @@ None.
 | Mobile | **Not verified.** Headless Edge would not render narrower than ~500px. The banner text scales (`clamp(11px, 3.4vw, 14px)`) to stay on one line at 320px by estimate, not measurement. Check on a phone. |
 | Browser-side expiry | Logic tested in Node only. Not exercised in a browser with a faked clock. |
 
+## Deployment
+
+Branch committed as `86cc002`, pushed, merged into `main` with `--no-ff` as
+`472e181` and pushed, all on the user's instruction. **Deploys are working
+again:** about 90 seconds after the push, the live `/contact-us/` contained
+`id="christmas-hours"` and the live homepage contained `id="xmas-banner"`. Both
+were polled with cache-busting query strings. This closes the deploy failure
+recorded on 2026-11-18; master §12 updated.
+
 ## Remaining tasks
 
-1. **Enter the Bupa/AXA text in Sanity** (see "Terms & Conditions bold
-   line"). The code that renders the bold line is done. This machine has no
-   Sanity write token, so either enter it in the Studio or supply a
-   session-only token for a guarded API write.
-2. Commit, then merge/push **only when asked**. Deploys were reported broken
-   on 2026-11-18 (see master §12); confirm they work, or the Christmas notice
-   will not reach the live site.
-3. After 4 Jan 2027: delete `ChristmasHours`, `ChristmasBanner`,
+1. ~~Enter the Bupa/AXA text in Sanity~~ **Done in the Studio** (not by
+   Claude; `page-terms-conditions` `_updatedAt` 2026-12-11T03:51:54Z). It was
+   entered as **its own section** — heading "Important – Bupa and AXA
+   Insurance Patients" (rendered `<h3>`, same style as every clause) plus one
+   paragraph — placed directly after Insurance Claims, not as a bold line
+   inside it. Reads correctly. The `strong` flag added to `toBodyBlocks()` is
+   therefore unused for now; harmless, and available if an editor bolds a
+   line later.
+2. After 4 Jan 2027: delete `ChristmasHours`, `ChristmasBanner`,
    `src/data/christmas-hours.js` and the two imports.
 
 ## Known issues
@@ -179,4 +189,85 @@ None.
 
 ## Recommendations
 
-- Check the banner on a real phone before going live.
+- Check the banner on a real phone (it is now live).
+
+
+---
+
+# Session 2 — insurance notice on every service page
+
+| Field | Value |
+| --- | --- |
+| **Branch** | `insurance-info-on-service-pages-12-11-2026`, cut from `main` at `472e181` |
+| **AI agent used** | Claude Code (Opus 5.5) |
+
+## Objective
+
+On every service page, directly below the photo strip and above "Our
+approach", add the "Booking with insurance?" box from `/pricing/` (supplied as
+a screenshot), and in the same box the text:
+
+> **Important – Bupa and AXA Insurance Patients**
+> Please do not book online if you intend to use Bupa or AXA health insurance.
+> Online bookings require payment at the time of booking. If an online booking
+> is subsequently changed to an insurance appointment, we are unable to refund
+> the online payment.
+
+## Approach
+
+The box already existed, inline in `pricing.astro`, fed by Sanity → Pricing →
+Insurance notice through `getPricing()`. It was extracted into a component
+rather than copied 26 times, so the CMS stays the single source for its text
+and its `enabled` switch hides it on all 27 pages at once. `getPricing()` is
+memoised: still one Sanity request per build.
+
+The warning paragraph has **no Sanity field**, so its wording is hard-coded in
+the component behind a `bupaAxaWarning` prop. Service pages pass it; `/pricing/`
+does not (not requested there).
+
+## Files created
+
+| File | Purpose |
+| --- | --- |
+| `src/components/InsuranceNotice.astro` | The box. Markup and CSS moved unchanged from `pricing.astro` (wrapper class renamed `.pricing-insurance-notice` → `.insurance-notice`), plus the optional warning: a top-bordered sub-block with an `<h3>` and `<p>`, placed between the body and the contact channels. |
+
+## Files modified
+
+| File | Change |
+| --- | --- |
+| `src/pages/pricing.astro` | Inline notice (22 lines) and its CSS (54 lines) replaced by `<InsuranceNotice />`. |
+| `src/components/ServicePage.astro` | `<InsuranceNotice bupaAxaWarning />` after its photo strip — covers Pilates, TMJ and Paediatric. |
+| 23 files in `src/pages/service/` | Import + `<InsuranceNotice bupaAxaWarning />`. 20 directly after `<PhotoMarquee>` (Breathwork after its `{photos.length > 0 && (…)}` wrapper); **Mummy MOT, Outcome Measures and Vojta have no photo strip**, so directly after `<PageHero>` — the same position in the page. Inserted by script so all 23 are identical. |
+| `handoffs/handoff-astro.md` | §5: count 28 → 29, `InsuranceNotice` row, `ServicePage` note; §15: wording-in-two-places note. |
+
+## Bug found during QA
+
+On the dev server the heading rendered "Booking with**insurance?**" and the
+channels "Call:**020…**": the space between an expression or `</strong>` and
+the next element was dropped. The live pricing page (same markup, production
+build) keeps it, so this is a dev-only whitespace difference — but it was made
+explicit with `{' '}` in all four places so both modes agree.
+
+## Testing / QA
+
+| Check | Result |
+| --- | --- |
+| `npm run build` | Pass. |
+| Diff vs current `main` build, rendered text + element counts, 131 pages | **28 differ.** All 26 service pages: + the notice text only (identical text on each). `/pricing/`: **identical** — the refactor changed nothing visible. `terms-conditions`: + the Bupa/AXA section entered in the Studio (content, not this change). `contact-us`: the poster wording from session 1 (the comparison build predates it). |
+| Element counts | +21 on every service page, from the same per-tag changes (`section` +1, `h2` +1, `h3` +1, `p` +2, `ul` +1, `li` +3, `a` +3, `strong` +3, `div` +4, `span` +2). Outcome Measures shows +22 in total; the extra is outside content tags (script/style), text identical. |
+| Position | Checked in built HTML for Physiotherapy, Breathwork, Pilates, TMJ, Mummy MOT, Outcome Measures, Vojta: after hero, after strip where one exists, followed by the first section ("Our approach" on all but Mummy MOT, whose first section is "Postnatal recovery"). |
+| Visual | Headless Edge, 1366px, `/service/physiotherapy/`: matches the supplied screenshot, warning sits between body and contact links. |
+| Mobile | **Not verified** on a device. The 640px rules are the pricing page's, unchanged. |
+
+## SEO · Accessibility · Performance
+
+- Each service page gains one `<h2>` ("Booking with insurance?") and one `<h3>`
+  above its first content section. Heading order stays valid (h1 → h2 → h3).
+- No new requests; CSS per page grows by the moved block.
+
+## Remaining tasks
+
+1. Commit, push, merge — only when asked.
+2. Optional: add a `bupaAxaWarning` text field to the Pricing → Insurance
+   notice schema (four coordinated edits) so the warning is editable and
+   shared with `/terms-conditions/`.

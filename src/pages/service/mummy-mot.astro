@@ -6,6 +6,7 @@ import ImageText from '../../components/ImageText.astro';
 import BookingCTA from '../../components/BookingCTA.astro';
 import Picture from '../../components/Picture.astro';
 import RichText from '../../components/RichText.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
 import { services } from '../../lib/sanity/pageContent';
 
 const doc = await services.required('mummy-mot');
@@ -21,6 +22,8 @@ const bookingUrl = (await getGlobals()).bookingUrl;
 		highlight={doc.heroHighlight ?? undefined}
 		breadcrumb={doc.breadcrumb ?? undefined}
 	/>
+
+	<InsuranceNotice bupaAxaWarning />
 
 	<div class="service-intro">
 	{doc.sections[0] && (

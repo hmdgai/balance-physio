@@ -5,6 +5,7 @@ import ImageText from './ImageText.astro';
 import PhotoMarquee from './PhotoMarquee.astro';
 import BookingCTA from './BookingCTA.astro';
 import PageExperts from './PageExperts.astro';
+import InsuranceNotice from './InsuranceNotice.astro';
 import RichText from './RichText.astro';
 import type { PageSection } from '../lib/sanity/pageContent';
 
@@ -78,6 +79,8 @@ const photos = marqueeImages && marqueeImages.length > 0 ? marqueeImages : defau
 	{!hideMarquee && (
 		<PhotoMarquee images={photos} heightPx={140} speedSeconds={marqueeSpeed} />
 	)}
+
+	<InsuranceNotice bupaAxaWarning />
 
 	<slot name="after-hero" />
 

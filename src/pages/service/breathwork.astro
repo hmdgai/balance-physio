@@ -17,6 +17,7 @@ import PhotoMarquee from '../../components/PhotoMarquee.astro';
 import ContentSections from '../../components/ContentSections.astro';
 import BookingCTA from '../../components/BookingCTA.astro';
 import RichText from '../../components/RichText.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
 import { services } from '../../lib/sanity/pageContent';
 
 const doc = await services.required('breathwork');
@@ -37,6 +38,8 @@ const faqs = doc.faqs.map((f) => ({ q: f.question, a: f.answer }));
 	{photos.length > 0 && (
 		<PhotoMarquee images={photos} heightPx={140} speedSeconds={45} />
 	)}
+
+	<InsuranceNotice bupaAxaWarning />
 
 	<ContentSections sections={doc.sections} />
 

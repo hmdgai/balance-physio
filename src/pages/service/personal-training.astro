@@ -24,6 +24,7 @@ import PageHero from '../../components/PageHero.astro';
 import ImageText from '../../components/ImageText.astro';
 import PhotoMarquee from '../../components/PhotoMarquee.astro';
 import BookingCTA from '../../components/BookingCTA.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
 
 const bookingUrl = (await getGlobals()).bookingUrl;
 
@@ -87,6 +88,8 @@ const faqs = [
 	/>
 
 	<PhotoMarquee images={photos} heightPx={140} speedSeconds={45} />
+
+	<InsuranceNotice bupaAxaWarning />
 
 	<ImageText
 		eyebrow="Personal training"

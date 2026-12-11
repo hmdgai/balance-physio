@@ -7,6 +7,7 @@ import PhotoMarquee from '../../components/PhotoMarquee.astro';
 import BookingCTA from '../../components/BookingCTA.astro';
 import PageExperts from '../../components/PageExperts.astro';
 import RichText from '../../components/RichText.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
 import { services } from '../../lib/sanity/pageContent';
 
 const doc = await services.required('sports-massage-clapham-soft-tissue-therapy');
@@ -28,6 +29,8 @@ const faqs = doc.faqs.map((f) => ({ q: f.question, a: f.answer }));
 	/>
 
 	<PhotoMarquee images={photos} heightPx={140} speedSeconds={45} />
+
+	<InsuranceNotice bupaAxaWarning />
 
 	<div class="service-intro">
 	{doc.sections[0] && (
