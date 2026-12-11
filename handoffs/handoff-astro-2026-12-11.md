@@ -356,3 +356,77 @@ Happens at Your Appointment?" → 3.webp (right). The existing clinic photo was
 removed from the gallery (`g1`), so the strip shows the 4 photos only. The
 homepage card still uses the existing ultrasound photo, as the brief asked.
 Checked by screenshot at 1440px.
+
+
+---
+
+# Session 4 — insurance box on /pricing/ and /insurance/; ultrasound photo
+
+| Field | Value |
+| --- | --- |
+| **Branch** | `updates-seo-12-11-2026`, cut from `main` at `23ae84e` |
+| **GitHub username** | Unknown (`git config user.name`: Emmanuel Echavez) |
+| **AI agent used** | Claude Code (Opus 5.5) |
+
+## Objective
+
+1. `/pricing/`: add the "Important – Bupa and AXA Insurance Patients" heading
+   and paragraph inside the existing "Booking with insurance?" box, as on the
+   service pages.
+2. `/insurance/`: add the full box (both paragraphs) below the intro, above
+   "Three things to do first".
+3. `/service/foot-ankle-ultrasound/`: add a supplied photo of Steve (Steven
+   Connor) as the first image in the photo strip.
+
+## Files modified
+
+| File | Change |
+| --- | --- |
+| `src/pages/pricing.astro` | `<InsuranceNotice />` → `<InsuranceNotice bupaAxaWarning />`. |
+| `src/pages/insurance/index.astro` | Imports `InsuranceNotice`. `ContentSections` split: `sections.slice(0, 1)` (the intro, which has no heading) → `<InsuranceNotice bupaAxaWarning />` in a `.insurance-notice-wrap` → `sections.slice(1)`. The wrapper adds 60px (40px ≤768px) bottom padding, because the next band is tinted and the box has no bottom padding of its own. Splitting is safe: `ContentSections` uses the index only for image sections (`service-intro`), and these have none. |
+| `src/components/InsuranceNotice.astro` | Header comment lists `/insurance/`; notes every page passes `bupaAxaWarning`. |
+| `handoffs/handoff-astro.md` | §5 `InsuranceNotice` row (29 pages, placement, padding note); §6 `/insurance/` route row. |
+
+No files created or removed. No components added. No schemas, queries or
+loaders changed; no new fields wired.
+
+## Task 3 — not done in code, by decision
+
+The strip is `photoGallery` on Sanity document `service-foot-ankle-ultrasound`.
+The repo has no write token; the user chose to upload it **in the Studio
+themselves** (Services → Foot & Ankle Ultrasound → Photo gallery → add, drag
+to first, publish). Suggested alt text: *"Steven Connor, MSK podiatrist,
+pointing to a foot and ankle ultrasound image on screen while scanning a
+patient's ankle"*. The strip crops each tile to 4:3 from the centre
+(`object-fit: cover`); on this 9:16 portrait that keeps his head, the monitor
+and the probe on the foot. The photo shows another clinic's branding
+("podoactiva") on a name badge and the wall projection — flagged to the user.
+**Not verified on the page** — needs a dev restart (memoised loaders) after
+publishing.
+
+## Testing / QA
+
+| Check | Result |
+| --- | --- |
+| `npm run build` (includes `test:ga4-csp`) | Pass. 132 HTML pages before and after. |
+| Full diff vs the build made on this branch before any edit: rendered text + element counts | **2 differ, additions only.** `pricing`: + the warning h3 and paragraph (`div` +1, `h3` +1, `p` +1). `insurance`: + the whole box (`section` +1, `h2` +1, `h3` +1, `p` +2, `ul` +1, `li` +3, `a` +3, `strong` +3, `span` +2, `div` +5 — the box's 4 plus the wrapper). No text removed on any page. |
+| Order | `/insurance/` text runs intro → box → "Before you book / Three things to do first". `/pricing/`: warning between the body and Call/WhatsApp/Email. |
+| Visual | Headless Edge 1366px, both pages. `/insurance/` initially had the box flush against the tinted band; fixed with the wrapper padding and rechecked. |
+| Mobile | **Not verified** on a device. |
+
+## SEO · Accessibility · Performance
+
+`/insurance/` gains one `<h2>` and one `<h3>` between the h1 and the next h2;
+`/pricing/` gains one `<h3>` under the box's existing `<h2>`. Heading order
+stays valid. No `<head>` changes, no new requests.
+
+## Known issues
+
+- `/pricing/`: the box sits flush against the tinted price-grid band below it.
+  This was already the case before this session (and live) — not changed.
+
+## Remaining tasks
+
+1. User uploads Steve's photo in the Studio; then restart the dev server and
+   confirm it is the first strip image.
+2. Commit, push, merge — only when asked.

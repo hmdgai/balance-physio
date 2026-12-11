@@ -19,6 +19,7 @@ import Layout from '../../layouts/Layout.astro';
 import PageHero from '../../components/PageHero.astro';
 import ContentSections from '../../components/ContentSections.astro';
 import BookingCTA from '../../components/BookingCTA.astro';
+import InsuranceNotice from '../../components/InsuranceNotice.astro';
 import { pages, insurance } from '../../lib/sanity/pageContent';
 
 const doc = await pages.required('insurance');
@@ -66,7 +67,18 @@ if (insurers.length === 0) {
 		breadcrumb={doc.breadcrumb ?? undefined}
 	/>
 
-	<ContentSections sections={doc.sections} />
+	<!--
+	  The "Booking with insurance?" notice sits between the intro (the first
+	  CMS section) and the rest ("Three things to do first" onward). An editor
+	  adding a section above the intro in the Studio would move the notice down.
+	-->
+	<ContentSections sections={doc.sections.slice(0, 1)} />
+
+	<div class="insurance-notice-wrap">
+		<InsuranceNotice bupaAxaWarning />
+	</div>
+
+	<ContentSections sections={doc.sections.slice(1)} />
 
 	<section class="insurers">
 		<div class="container">
@@ -89,6 +101,16 @@ if (insurers.length === 0) {
 </Layout>
 
 <style>
+	/*
+	  The notice has no bottom padding of its own: on the service pages a white
+	  section follows it. Here the next band is tinted, so without this the box
+	  would sit flush against it.
+	*/
+	.insurance-notice-wrap { padding-bottom: 60px; }
+	@media (max-width: 768px) {
+		.insurance-notice-wrap { padding-bottom: 40px; }
+	}
+
 	.insurers { padding: 90px 0; background: var(--white); }
 	.insurer-grid {
 		list-style: none;

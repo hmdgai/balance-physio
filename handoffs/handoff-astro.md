@@ -182,7 +182,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `QuoteBanner` | Homepage testimonial quote banner. | `requireHomepage()` | Homepage only |
 | `Testimonials` | Testimonials list. | **`src/data/testimonials.js`** — the one component still on legacy data | Yes |
 | `CookiesBanner` | GA/GTM consent banner. | `site-settings.js` | Yes |
-| `InsuranceNotice` | "Booking with insurance?" box: eyebrow, heading, body, Call / WhatsApp / Email. On `/pricing/` above the price grid, and on **all 26 service pages** directly below the photo strip (below the hero on Mummy MOT, Outcome Measures and Vojta, which have no strip; inside `ServicePage` for its 3 pages). Prop `bupaAxaWarning` adds "Important – Bupa and AXA Insurance Patients" + paragraph; service pages set it, pricing does not. | `getPricing().insuranceNotice` (Sanity → Pricing → Insurance notice; its `enabled` switch hides it everywhere). **The Bupa/AXA warning wording is hard-coded in the component** — no Sanity field. | Yes — 27 pages |
+| `InsuranceNotice` | "Booking with insurance?" box: eyebrow, heading, body, Call / WhatsApp / Email. On `/pricing/` above the price grid, on `/insurance/` between the intro and "Three things to do first" (since 2026-12-11), and on **all 27 service pages** directly below the photo strip (below the hero on Mummy MOT, Outcome Measures and Vojta, which have no strip; inside `ServicePage` for its 3 pages). Prop `bupaAxaWarning` adds "Important – Bupa and AXA Insurance Patients" + paragraph; **every page that renders the box now sets it.** The box has no bottom padding — fine before a white section; `/insurance/` wraps it to add space before its tinted band. | `getPricing().insuranceNotice` (Sanity → Pricing → Insurance notice; its `enabled` switch hides it everywhere). **The Bupa/AXA warning wording is hard-coded in the component** — no Sanity field. | Yes — 29 pages |
 | `ChristmasHours` | **Temporary.** "Christmas opening hours 2026" section on `/contact-us/`, above the regular hours, anchor `#christmas-hours`. | **`src/data/christmas-hours.js`** | No — delete after 4 Jan 2027 |
 | `ChristmasBanner` | **Temporary.** Slim orange banner fixed across the top of the homepage, linking to `#christmas-hours`. Must sit **before `<Header />` in the same parent**: a `~` sibling rule moves the fixed header (and the mobile menu's padding) down by `--xmas-banner-h`. | **`src/data/christmas-hours.js`** | No — delete after 4 Jan 2027 |
 
@@ -206,7 +206,7 @@ Stick to these four. A fifth arbitrary breakpoint makes the system harder to rea
 | `/clinic/clapham-south-hydrotherapy/` | `clinic/clapham-south-hydrotherapy.astro` | Layout | `clinics`, `getClinic` |
 | `/clinic/clapham/` | `clinic/clapham.astro` | Layout | `clinics`, `getClinic` |
 | `/condition/acl-knee-specialist-london/` | `condition/acl-knee-specialist-london.astro` | ConditionPage | `conditions`, `requireCondition` |
-| `/insurance/` | `insurance/index.astro` | ContentSections + card grid | `pageContent`, `pages` (slug `insurance`) + `insurance` |
+| `/insurance/` | `insurance/index.astro` | ContentSections (first section = intro) → InsuranceNotice → ContentSections (rest) + card grid | `pageContent`, `pages` (slug `insurance`) + `insurance` + `getPricing` |
 | `/insurance/aviva/` | `insurance/aviva.astro` | ContentSections | `pageContent`, `insurance` |
 | `/insurance/axa/` | `insurance/axa.astro` | ContentSections | `pageContent`, `insurance` |
 | `/insurance/bupa/` | `insurance/bupa.astro` | ContentSections | `pageContent`, `insurance` |
