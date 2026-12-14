@@ -23,7 +23,7 @@ const bookingUrl = (await getGlobals()).bookingUrl;
 		breadcrumb={doc.breadcrumb ?? undefined}
 	/>
 
-	<InsuranceNotice bupaAxaWarning />
+	<InsuranceNotice bupaAxaWarning axaPolicy="inside" />
 
 	<div class="service-intro">
 	{doc.sections[0] && (

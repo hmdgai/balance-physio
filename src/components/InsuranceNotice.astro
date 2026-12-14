@@ -15,15 +15,25 @@
  * in Sanity yet — there is no field for it — so the wording lives here. The
  * same wording is meant to appear on /terms-conditions/, which IS Sanity
  * content: keep the two in step if either changes.
+ *
+ * `axaPolicy` adds the AXA Health booking requirements and cancellation
+ * policy, also hard-coded here for the same reason:
+ *   'inside' — inside the box, below the Bupa/AXA warning (every page that
+ *              renders the box passes it)
+ * The same wording is Sanity content on /terms-conditions/, /faqs/ and
+ * /insurance/axa/: keep all of them in step if it changes.
  */
 import { getPricing } from '../lib/sanity/pricing';
+import AxaPolicy from './AxaPolicy.astro';
 
 interface Props {
 	/** Show the "Important – Bupa and AXA Insurance Patients" warning. */
 	bupaAxaWarning?: boolean;
+	/** Show the AXA Health booking & cancellation policy inside the box. */
+	axaPolicy?: 'inside';
 }
 
-const { bupaAxaWarning = false } = Astro.props;
+const { bupaAxaWarning = false, axaPolicy } = Astro.props;
 const notice = (await getPricing()).insuranceNotice;
 ---
 {notice && (
@@ -37,6 +47,11 @@ const notice = (await getPricing()).insuranceNotice;
 					<div class="insurance-notice-warning">
 						<h3>Important – Bupa and AXA Insurance Patients</h3>
 						<p>Please do not book online if you intend to use Bupa or AXA health insurance. Online bookings require payment at the time of booking. If an online booking is subsequently changed to an insurance appointment, we are unable to refund the online payment.</p>
+					</div>
+				)}
+				{axaPolicy === 'inside' && (
+					<div class="insurance-notice-warning">
+						<AxaPolicy />
 					</div>
 				)}
 				<ul class="insurance-notice-channels">
