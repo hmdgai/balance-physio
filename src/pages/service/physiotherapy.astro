@@ -29,7 +29,7 @@ const faqs = doc.faqs.map((f) => ({ q: f.question, a: f.answer }));
 
 	<PhotoMarquee images={physioPhotos} heightPx={140} speedSeconds={45} />
 
-	<InsuranceNotice bupaAxaWarning />
+	<InsuranceNotice bupaAxaWarning axaPolicy="inside" />
 
 	<div class="service-intro">
 	{doc.sections[0] && (
