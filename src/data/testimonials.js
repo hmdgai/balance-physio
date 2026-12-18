@@ -1,4 +1,18 @@
+// Optional `links` field: { 'Word in quote': '/internal/path/' }. Each key is
+// rendered as a link at its first whole-word match in each paragraph, so staff
+// names can point at their profile without putting HTML in this file.
 export const testimonials = [
+    {
+        name: 'Ademola Odusanya',
+        image: '/testimonials/ademola-odusanya.jpg',
+        role: '3rd place, IBJJF World No-Gi Jiu-Jitsu Championship 2026',
+        links: { Sam: '/team/sam-stringer/' },
+        quote: `Having worked with the team at Balance to get my knee stronger and back on track, I'm delighted to say I went on to achieve 3rd place at the World Championships!
+
+When we first started working together, I wasn't even sure I would compete, but with the support and help I received, I regained my confidence, got stronger and made the decision to go for it.
+
+I'm incredibly grateful for all the help in getting me back to where I needed to be. Thank you, Sam at Balance!`,
+    },
     {
         name: 'DB',
         image: '/testimonials/db-balance-rehab.jpg',

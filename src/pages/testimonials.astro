@@ -17,6 +17,27 @@ const READ_MORE_THRESHOLD = 450;
 // the data file ahead of their copy (e.g. awaiting the quote) without rendering
 // an empty card.
 const visibleTestimonials = testimonials.filter((t) => t.quote && t.quote.trim());
+
+// Splits a paragraph into text and link segments using the entry's optional
+// `links` map ({ word: href }). Each word links at its first whole-word match
+// in the paragraph. Output is plain text + <a>, never set:html.
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+type Segment = { text: string; href?: string };
+function linkify(text: string, links?: Record<string, string>): Segment[] {
+	const segments: Segment[] = [{ text }];
+	for (const [word, href] of Object.entries(links ?? {})) {
+		const re = new RegExp(`\\b${escapeRe(word)}\\b`);
+		const i = segments.findIndex((s) => !s.href && re.test(s.text));
+		if (i === -1) continue;
+		const t = segments[i].text;
+		const index = t.search(re);
+		segments.splice(i, 1,
+			{ text: t.slice(0, index) },
+			{ text: word, href },
+			{ text: t.slice(index + word.length) });
+	}
+	return segments.filter((s) => s.text);
+}
 ---
 <Layout title={doc?.seoTitle ?? "Testimonials"} description={doc?.seoDescription ?? "Hear from our happy patients, real stories of recovery, performance and return to the things they love, from Balance Performance Physiotherapy in Clapham."}>
 	<PageHero
@@ -39,7 +60,9 @@ const visibleTestimonials = testimonials.filter((t) => t.quote && t.quote.trim()
 						<article class={`tm-card${isLong ? ' is-long' : ''}`}>
 							<div class="tm-quote-mark">&ldquo;</div>
 							<div class="tm-body">
-								{paras.map((p) => <p>{p}</p>)}
+								{paras.map((p) => (
+									<p>{linkify(p, t.links).map((s) => s.href ? <a href={s.href} class="inline-link">{s.text}</a> : s.text)}</p>
+								))}
 							</div>
 							{isLong && <button type="button" class="tm-toggle" aria-expanded="false">Read more</button>}
 								{t.title && <p class="tm-title">{t.title}</p>}
